@@ -1,0 +1,110 @@
+{
+  "contract": {
+    "A": {
+      "deadline": 34,
+      "priceVersion": "v1",
+      "canSplit": true
+    },
+    "B": {
+      "accepted": [
+        30,
+        36
+      ],
+      "canReschedule": true
+    },
+    "nextStationAvailable": [
+      30,
+      36
+    ],
+    "laterAlternative": [
+      37,
+      43
+    ]
+  },
+  "before": [
+    {
+      "at": 24,
+      "kind": "old-charge-started",
+      "object": "station-a",
+      "subject": "A"
+    },
+    {
+      "at": 27,
+      "kind": "offline",
+      "object": "station-a",
+      "subject": "A"
+    },
+    {
+      "at": 29,
+      "kind": "next-stop-at-station",
+      "object": "station-b",
+      "subject": "A"
+    },
+    {
+      "at": 29,
+      "kind": "existing-booking-present",
+      "object": "station-b",
+      "subject": "B"
+    },
+    {
+      "at": 31,
+      "kind": "actual-unplug",
+      "object": "station-a",
+      "subject": "A"
+    }
+  ],
+  "branches": [
+    [
+      {
+        "at": 30,
+        "kind": "next-station-hold",
+        "object": "station-b",
+        "subject": "A"
+      },
+      {
+        "at": 31,
+        "kind": "reschedule-accepted",
+        "object": "station-b",
+        "subject": "B"
+      },
+      {
+        "at": 32,
+        "kind": "new-meter-start",
+        "object": "station-b",
+        "subject": "A"
+      },
+      {
+        "at": 35,
+        "kind": "charge-verified",
+        "object": "station-b",
+        "subject": "A"
+      }
+    ],
+    [
+      {
+        "at": 30,
+        "kind": "actual-charge-started",
+        "object": "station-b",
+        "subject": "B"
+      },
+      {
+        "at": 32,
+        "kind": "later-alternative-accepted",
+        "object": "station-b",
+        "subject": "A"
+      },
+      {
+        "at": 35,
+        "kind": "actual-stop",
+        "object": "station-b",
+        "subject": "B"
+      },
+      {
+        "at": 38,
+        "kind": "new-meter-start",
+        "object": "station-b",
+        "subject": "A"
+      }
+    ]
+  ]
+}
