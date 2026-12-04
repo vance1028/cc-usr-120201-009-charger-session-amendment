@@ -3,23 +3,38 @@
     "A": {
       "deadline": 34,
       "priceVersion": "v1",
-      "canSplit": true
+      "canSplit": true,
+      "minimumTotalKwhAtDeadline": 12,
+      "verifiedOldKwh": 8,
+      "acceptsLaterOnlyAfterMissedDeparture": true
     },
     "B": {
       "accepted": [
         30,
         36
       ],
-      "canReschedule": true
+      "canReschedule": true,
+      "alternate": [
+        37,
+        43
+      ],
+      "moveMustBeSigned": true,
+      "minimumKwh": 6
     },
-    "nextStationAvailable": [
-      30,
-      36
-    ],
-    "laterAlternative": [
-      37,
-      43
-    ]
+    "newSite": {
+      "eligibleConnectorCount": 1,
+      "supplyKwhPerMinute": 2,
+      "priceVersion": "v2",
+      "nextFreeIfOriginalKept": [
+        37,
+        43
+      ]
+    },
+    "oldSite": {
+      "unplugProofAt": 31,
+      "finalMeterMayArriveLater": true,
+      "independentCapacityNoLongerUsableForA": true
+    }
   },
   "before": [
     {
@@ -46,65 +61,201 @@
       "object": "station-b",
       "subject": "B"
     },
-    {
-      "at": 31,
-      "kind": "actual-unplug",
-      "object": "station-a",
-      "subject": "A"
-    }
-  ],
-  "branches": [
     [
+      29,
+      "verified-original-meter",
+      "A",
+      "station-a",
       {
-        "at": 30,
-        "kind": "next-station-hold",
-        "object": "station-b",
-        "subject": "A"
-      },
-      {
-        "at": 31,
-        "kind": "reschedule-accepted",
-        "object": "station-b",
-        "subject": "B"
-      },
-      {
-        "at": 32,
-        "kind": "new-meter-start",
-        "object": "station-b",
-        "subject": "A"
-      },
-      {
-        "at": 35,
-        "kind": "charge-verified",
-        "object": "station-b",
-        "subject": "A"
+        "kwh": 8,
+        "rate": "v1",
+        "begin": 24,
+        "end": 27
       }
     ],
     [
+      29,
+      "work-departure-minimum-confirmed",
+      "A",
+      "dispatch",
+      12
+    ],
+    [
+      29,
+      "connector-power-confirmed",
+      "station-b",
+      "connector-1",
+      2
+    ],
+    [
+      29,
+      "new-rate-confirmed",
+      "station-b",
+      "connector-1",
+      "v2"
+    ]
+  ],
+  "commonFollowup": [
+    [
+      30,
+      "regular-arrival",
+      "B",
+      "station-b"
+    ],
+    [
+      31,
+      "confirmed-physical-disconnect",
+      "A",
+      "station-a"
+    ],
+    [
+      32,
+      "arrival-after-transfer",
+      "A",
+      "station-b"
+    ],
+    [
+      34,
+      "departure-check",
+      "dispatch",
+      "A"
+    ],
+    [
+      37,
+      "late-slot-check-in",
+      "B",
+      "station-b"
+    ],
+    [
+      38,
+      "late-slot-check-in",
+      "A",
+      "station-b"
+    ],
+    [
+      40,
+      "old-meter-retransmission",
+      "A",
+      "station-a",
       {
-        "at": 30,
-        "kind": "actual-charge-started",
-        "object": "station-b",
-        "subject": "B"
-      },
-      {
-        "at": 32,
-        "kind": "later-alternative-accepted",
-        "object": "station-b",
-        "subject": "A"
-      },
-      {
-        "at": 35,
-        "kind": "actual-stop",
-        "object": "station-b",
-        "subject": "B"
-      },
-      {
-        "at": 38,
-        "kind": "new-meter-start",
-        "object": "station-b",
-        "subject": "A"
+        "kwh": 8,
+        "rate": "v1",
+        "begin": 24,
+        "end": 27
       }
     ]
-  ]
+  ],
+  "branches": [
+    {
+      "operatorAndActualEvents": [
+        [
+          29,
+          "move-proposed-to-B",
+          "operator",
+          "station-b",
+          [
+            37,
+            43
+          ]
+        ],
+        [
+          30,
+          "move-signed",
+          "B",
+          "station-b",
+          [
+            37,
+            43
+          ]
+        ],
+        [
+          32,
+          "actual-charge-start",
+          "A",
+          "station-b"
+        ],
+        [
+          34,
+          "actual-meter",
+          "A",
+          "station-b",
+          {
+            "kwh": 4,
+            "rate": "v2"
+          }
+        ],
+        [
+          37,
+          "actual-charge-start",
+          "B",
+          "station-b"
+        ],
+        [
+          41,
+          "actual-meter",
+          "B",
+          "station-b",
+          {
+            "kwh": 8,
+            "rate": "v2"
+          }
+        ]
+      ],
+      "expectedUserVisibleResults": "急用车准时够量的前提是 B 先签改约，B 在备用窗实际充电；同时保留原站独立关闭依据。"
+    },
+    {
+      "operatorAndActualEvents": [
+        [
+          30,
+          "actual-charge-start",
+          "B",
+          "station-b"
+        ],
+        [
+          34,
+          "departure-missed",
+          "A",
+          "dispatch"
+        ],
+        [
+          35,
+          "actual-meter",
+          "B",
+          "station-b",
+          {
+            "kwh": 10,
+            "rate": "v2"
+          }
+        ],
+        [
+          36,
+          "alternative-accepted",
+          "A",
+          "station-b",
+          [
+            37,
+            43
+          ]
+        ],
+        [
+          38,
+          "actual-charge-start",
+          "A",
+          "station-b"
+        ],
+        [
+          40,
+          "actual-meter",
+          "A",
+          "station-b",
+          {
+            "kwh": 4,
+            "rate": "v2"
+          }
+        ]
+      ],
+      "expectedUserVisibleResults": "保留 B 的既有窗时 A 原站可先分段结算但无法满足实际调度，改约后才补. 重传不新增原站电量。"
+    }
+  ],
+  "eventFormat": "若为数组，依次记录当地时间、业务动作、发起方、对象、可选凭据。同一时间内先登记有效签收，再根据实际动作更新占用。两组办理各自从共同前序开始，并接收 commonFollowup 中相同的请求和原始来件。"
 }
